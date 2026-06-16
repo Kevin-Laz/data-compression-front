@@ -1,0 +1,44 @@
+<h2 class="panel-title">Endpoint de Permisos</h2>
+<div class="url-input-group">
+  <div class="input-wrapper">
+    <span class="url-prefix">GET</span>
+    <input 
+      type="text" 
+      [value]="url()" 
+      (input)="urlChange.emit($any($event.target).value)"
+      placeholder="http://localhost:3000/api/v1/permissions" 
+      class="url-input"
+      [disabled]="loading()"
+    />
+  </div>
+  <button 
+    (click)="fetch.emit()" 
+    [disabled]="loading()" 
+    [class.loading]="loading()"
+    class="btn btn-primary"
+  >
+    @if (loading()) {
+      <span class="spinner"></span>
+      Consultando...
+    } @else {
+      Obtener Datos
+    }
+  </button>
+</div>
+
+<!-- Quick Metrics Bar (Status code, Latency) -->
+@if (statusCode() !== null) {
+  <div class="status-indicators">
+    <span class="pill" [ngClass]="statusCode() === 200 ? 'pill-success' : 'pill-error'">
+      Estado: {{ statusCode() }} {{ statusText() }}
+    </span>
+    @if (latency() !== null) {
+      <span class="pill pill-info">
+        Latencia: {{ latency() }} ms
+      </span>
+    }
+    <span class="pill pill-secondary">
+      Elementos: {{ elementCount() }}
+    </span>
+  </div>
+}

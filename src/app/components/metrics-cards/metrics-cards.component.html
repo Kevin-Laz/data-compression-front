@@ -1,0 +1,57 @@
+<section class="metrics-grid">
+  <!-- Card 1: Raw Size -->
+  <div class="metric-card bg-glass">
+    <div class="metric-icon raw-color">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2 1.5 3 3.5 3h9c2 0 3.5-1 3.5-3V7m-16 0c0-2 1.5-3 3.5-3h9c2 0 3.5 1 3.5 3M4 7h16m-16 5h16" />
+      </svg>
+    </div>
+    <div class="metric-info">
+      <span class="metric-label">Tamaño Raw (Sin Compresión)</span>
+      <h3 class="metric-value">{{ formatBytes(rawSize()) }}</h3>
+      <p class="metric-subtext">{{ rawSize() }} caracteres (Bytes UTF-8)</p>
+    </div>
+  </div>
+
+  <!-- Card 2: Gzip Size -->
+  <div class="metric-card bg-glass">
+    <div class="metric-icon gzip-color">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+      </svg>
+    </div>
+    <div class="metric-info">
+      <span class="metric-label">Tamaño Gzip Estimado</span>
+      <h3 class="metric-value">{{ formatBytes(gzipSize()) }}</h3>
+      <p class="metric-subtext">Ahorro de: <strong>{{ savingsGzip() | number:'1.1-2' }}%</strong></p>
+    </div>
+  </div>
+
+  <!-- Card 3: Deflate Size -->
+  <div class="metric-card bg-glass">
+    <div class="metric-icon deflate-color">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+      </svg>
+    </div>
+    <div class="metric-info">
+      <span class="metric-label">Tamaño Deflate Estimado</span>
+      <h3 class="metric-value">{{ formatBytes(deflateSize()) }}</h3>
+      <p class="metric-subtext">Ahorro de: <strong>{{ savingsDeflate() | number:'1.1-2' }}%</strong></p>
+    </div>
+  </div>
+
+  <!-- Card 4: Compression Ratio / Efficiency -->
+  <div class="metric-card bg-glass highlight-card">
+    <div class="metric-icon savings-color">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+      </svg>
+    </div>
+    <div class="metric-info">
+      <span class="metric-label">Eficiencia de Transferencia</span>
+      <h3 class="metric-value">{{ (rawSize() / (gzipSize() || 1)) | number:'1.1-1' }}x</h3>
+      <p class="metric-subtext">Velocidad de carga estimada ~{{ (100 - savingsGzip()) | number:'1.0-0' }}% menor</p>
+    </div>
+  </div>
+</section>

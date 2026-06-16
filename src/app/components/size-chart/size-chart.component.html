@@ -1,0 +1,49 @@
+<h3 class="section-title">Comparación Visual de Tamaños</h3>
+<div class="chart-container">
+  <!-- Raw -->
+  <div class="chart-row">
+    <div class="chart-label-group">
+      <span class="chart-row-title">Raw JSON</span>
+      <span class="chart-row-value">{{ formatBytes(rawSize()) }} (100%)</span>
+    </div>
+    <div class="chart-bar-wrapper">
+      <div class="chart-bar raw-bar" style="width: 100%"></div>
+    </div>
+  </div>
+  
+  <!-- Deflate -->
+  <div class="chart-row">
+    <div class="chart-label-group">
+      <span class="chart-row-title">Deflate</span>
+      <span class="chart-row-value">
+        {{ formatBytes(deflateSize()) }} 
+        @if (rawSize() > 0) {
+          ({{ (deflateSize() / rawSize() * 100) | number:'1.1-1' }}%)
+        } @else {
+          (0%)
+        }
+      </span>
+    </div>
+    <div class="chart-bar-wrapper">
+      <div class="chart-bar deflate-bar" [style.width.%]="rawSize() > 0 ? (deflateSize() / rawSize() * 100) : 0"></div>
+    </div>
+  </div>
+
+  <!-- Gzip -->
+  <div class="chart-row">
+    <div class="chart-label-group">
+      <span class="chart-row-title">Gzip</span>
+      <span class="chart-row-value">
+        {{ formatBytes(gzipSize()) }} 
+        @if (rawSize() > 0) {
+          ({{ (gzipSize() / rawSize() * 100) | number:'1.1-1' }}%)
+        } @else {
+          (0%)
+        }
+      </span>
+    </div>
+    <div class="chart-bar-wrapper">
+      <div class="chart-bar gzip-bar" [style.width.%]="rawSize() > 0 ? (gzipSize() / rawSize() * 100) : 0"></div>
+    </div>
+  </div>
+</div>

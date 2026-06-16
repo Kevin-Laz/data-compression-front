@@ -1,0 +1,237 @@
+<div class="tabs-header">
+  <div class="tabs-buttons">
+    <button 
+      (click)="activeTabChange.emit('list')" 
+      [class.active]="activeTab() === 'list'"
+      class="tab-btn"
+    >
+      Lista de Permisos ({{ filteredPermissions().length }})
+    </button>
+    <button 
+      (click)="activeTabChange.emit('raw')" 
+      [class.active]="activeTab() === 'raw'"
+      class="tab-btn"
+    >
+      JSON Raw
+    </button>
+    <button 
+      (click)="activeTabChange.emit('stats')" 
+      [class.active]="activeTab() === 'stats'"
+      class="tab-btn"
+    >
+      Análisis Técnico
+    </button>
+  </div>
+
+  <!-- Export Buttons (Visible on List and Raw tabs) -->
+  @if (activeTab() !== 'stats') {
+    <div class="export-actions">
+      <button (click)="copyJson.emit()" class="btn btn-icon-text text-sm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+        </svg>
+        Copiar JSON
+      </button>
+      <button (click)="downloadJson.emit()" class="btn btn-icon-text text-sm btn-outline">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+        Descargar JSON
+      </button>
+    </div>
+  }
+</div>
+
+<!-- Tab Content: List View -->
+@if (activeTab() === 'list') {
+  <div class="tab-content list-tab-content">
+    <!-- Search Bar & Filters -->
+    <div class="filter-bar">
+      <div class="search-input-wrapper">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input 
+          type="text" 
+          [value]="searchQuery()" 
+          (input)="searchQueryChange.emit($any($event.target).value)" 
+          placeholder="Filtrar permisos por nombre, acción, recurso..."
+          class="search-input"
+        />
+        @if (searchQuery()) {
+          <button (click)="searchQueryChange.emit('')" class="clear-search-btn">&times;</button>
+        }
+      </div>
+      
+      <!-- Page size selector -->
+      <div class="page-size-selector">
+        <label for="pageSize">Filas por página:</label>
+        <select 
+          id="pageSize" 
+          [value]="pageSize()" 
+          (change)="pageSizeChange.emit(+$any($event.target).value)"
+        >
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="20">20</option>
+          <option value="50">50</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- List Render -->
+    @if (filteredPermissions().length === 0) {
+      <div class="no-results">
+        <p>No se encontraron permisos que coincidan con la búsqueda.</p>
+      </div>
+    } @else {
+      <!-- Determine array item type: strings vs objects -->
+      @if (permissionKeys().length > 0) {
+        <!-- Dynamic Object Table -->
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                @for (key of permissionKeys(); track key) {
+                  <th>{{ key | titlecase }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of paginatedPermissions(); track row) {
+                <tr>
+                  @for (key of permissionKeys(); track key) {
+                    <td>
+                      @if (isBoolean(row[key])) {
+                        <span class="badge" [ngClass]="row[key] ? 'badge-active' : 'badge-inactive'">
+                          {{ row[key] ? 'Sí' : 'No' }}
+                        </span>
+                      } @else {
+                        {{ formatValue(row[key]) }}
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <!-- Array of Strings or simple values -->
+        <div class="tags-grid">
+          @for (perm of paginatedPermissions(); track perm) {
+            <div class="permission-tag">
+              <span class="tag-bullet"></span>
+              <span class="tag-text">{{ perm }}</span>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Pagination controls -->
+      <div class="pagination-controls">
+        <span class="pagination-summary">
+          Mostrando {{ (currentPage() - 1) * pageSize() + 1 }} - {{ Math.min(currentPage() * pageSize(), filteredPermissions().length) }} de {{ filteredPermissions().length }}
+        </span>
+        <div class="pagination-buttons">
+          <button 
+            (click)="currentPageChange.emit(currentPage() - 1)" 
+            [disabled]="currentPage() === 1"
+            class="btn btn-pagination"
+          >
+            &larr; Anterior
+          </button>
+          <span class="page-indicator">Página {{ currentPage() }} de {{ totalPages() }}</span>
+          <button 
+            (click)="currentPageChange.emit(currentPage() + 1)" 
+            [disabled]="currentPage() === totalPages()"
+            class="btn btn-pagination"
+          >
+            Siguiente &rarr;
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+}
+
+<!-- Tab Content: Raw JSON View -->
+@if (activeTab() === 'raw') {
+  <div class="tab-content raw-tab-content">
+    @if (rawText().length > 50000) {
+      <div class="info-alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>
+          El JSON es muy grande ({{ formatBytes(rawSize()) }}). Mostrando los primeros 50,000 caracteres para preservar la fluidez del navegador. Puedes descargar el JSON completo usando el botón superior derecho.
+        </span>
+      </div>
+    }
+    <div class="code-editor-preview">
+      <pre class="json-code"><code>{{ rawText().length > 50000 ? rawText().slice(0, 50000) + '\n\n... [Contenido truncado. Descarga el JSON para verlo completo] ...' : rawText() }}</code></pre>
+    </div>
+  </div>
+}
+
+<!-- Tab Content: Technical stats -->
+@if (activeTab() === 'stats') {
+  <div class="tab-content stats-tab-content">
+    <div class="stats-info-grid">
+      
+      <!-- Compression Details Table -->
+      <div class="stats-card">
+        <h4>Métricas Comparativas</h4>
+        <table class="stats-table">
+          <thead>
+            <tr>
+              <th>Algoritmo</th>
+              <th>Tamaño</th>
+              <th>Reducción</th>
+              <th>Ratio</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Sin comprimir (Raw)</strong></td>
+              <td>{{ formatBytes(rawSize()) }}</td>
+              <td>0%</td>
+              <td>1.0x</td>
+            </tr>
+            <tr>
+              <td><strong>Deflate (Zip)</strong></td>
+              <td>{{ formatBytes(deflateSize()) }}</td>
+              <td>{{ savingsDeflate() | number:'1.1-2' }}%</td>
+              <td>{{ (rawSize() / (deflateSize() || 1)) | number:'1.1-1' }}x</td>
+            </tr>
+            <tr>
+              <td><strong>Gzip</strong></td>
+              <td>{{ formatBytes(gzipSize()) }}</td>
+              <td>{{ savingsGzip() | number:'1.1-2' }}%</td>
+              <td>{{ (rawSize() / (gzipSize() || 1)) | number:'1.1-1' }}x</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Theory Card -->
+      <div class="stats-card explanation-card">
+        <h4>¿Cómo funciona?</h4>
+        <p>
+          <strong>Gzip</strong> utiliza el algoritmo <strong>DEFLATE</strong>, que es una combinación del algoritmo de compresión de datos LZ77 y la codificación Huffman.
+        </p>
+        <ul>
+          <li>
+            <strong>LZ77:</strong> Busca secuencias repetidas en el JSON de permisos (como nombres de claves repetidas: <code>"id"</code>, <code>"name"</code>, <code>"description"</code>) y las reemplaza por punteros a su primera ocurrencia.
+          </li>
+          <li>
+            <strong>Codificación Huffman:</strong> Asigna códigos binarios de longitud variable a los caracteres según su frecuencia (los caracteres más frecuentes ocupan menos bits).
+          </li>
+        </ul>
+        <p class="explanation-note">
+          Para JSONs enormes de permisos, Gzip suele lograr más de <strong>80% de compresión</strong> debido a la alta redundancia de la sintaxis JSON.
+        </p>
+      </div>
+    </div>
+  </div>
+}

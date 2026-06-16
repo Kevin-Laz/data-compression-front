@@ -1,0 +1,125 @@
+// Scoped Styles for MetricsCardsComponent
+$bg-card: rgba(17, 22, 37, 0.7);
+$border-color: rgba(255, 255, 255, 0.07);
+$color-text-primary: #f3f4f6;
+$color-text-secondary: #9ca3af;
+$color-text-muted: #6b7280;
+$color-primary: #6366f1;
+$color-success: #10b981;
+$color-info: #06b6d4;
+
+$color-raw: #f43f5e;
+$color-gzip: #10b981;
+$color-deflate: #8b5cf6;
+
+$font-sans: 'Outfit', sans-serif;
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  width: 100%;
+}
+
+.metric-card {
+  background: $bg-card;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid $border-color;
+  border-radius: 16px;
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  .metric-icon {
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.05);
+
+    svg {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+
+    &.raw-color {
+      color: $color-raw;
+      background: rgba($color-raw, 0.12);
+    }
+    &.gzip-color {
+      color: $color-gzip;
+      background: rgba($color-gzip, 0.12);
+    }
+    &.deflate-color {
+      color: $color-deflate;
+      background: rgba($color-deflate, 0.12);
+    }
+    &.savings-color {
+      color: $color-info;
+      background: rgba($color-info, 0.12);
+    }
+  }
+
+  .metric-info {
+    flex: 1;
+    min-width: 0; // Prevent overflow on small cards
+
+    .metric-label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: $color-text-secondary;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: block;
+      margin-bottom: 0.25rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .metric-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 0.1rem;
+    }
+
+    .metric-subtext {
+      font-size: 0.75rem;
+      color: $color-text-muted;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+
+      strong {
+        color: $color-success;
+      }
+    }
+  }
+
+  &.highlight-card {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(6, 182, 212, 0.1) 100%), $bg-card;
+    border-color: rgba(99, 102, 241, 0.25);
+    
+    .metric-icon {
+      color: #a5b4fc;
+      background: rgba(99, 102, 241, 0.2);
+    }
+    
+    .metric-info .metric-subtext {
+      color: #a5b4fc;
+    }
+  }
+}
